@@ -60,6 +60,8 @@ export interface Params {
   /** Exit when net SOL over the fade window falls below -fadeNetSol (0 disables). */
   fadeWindow: number;
   fadeNetSol: number;
+  /** Bank half the position when value reaches cost * (1 + partialAt). */
+  partialAt: number;
   /** Exit after this many slots held. */
   maxHold: number;
   /** Slots to wait after an exit before the same curve may be bought again. */
@@ -81,7 +83,7 @@ export interface Params {
 }
 
 export const DEFAULT_PARAMS: Params = {
-  rampRqSol: 40,
+  rampRqSol: 30,
   minRise: 0,
   riseWindow: 20,
   stakeSol: 0.25,
@@ -93,6 +95,7 @@ export const DEFAULT_PARAMS: Params = {
   trailArm: 1000,
   fadeWindow: 30,
   fadeNetSol: 0,
+  partialAt: 0.3,
   maxHold: 4800,
   cooldown: 300,
   maxEntries: 1,
@@ -129,6 +132,8 @@ interface Held {
   invested: number;
   exiting: boolean;
   filled: boolean;
+  /** True once the partial bank-out has sold half of this position. */
+  banked: boolean;
   /** Close value at the latest batch (SOL, curve and tx fees deducted). */
   lastValue: number;
 }
@@ -248,6 +253,23 @@ export function createStrategy(p: Params = DEFAULT_PARAMS): Bot {
         const cost = Number(pos.cost_lamports) / LAMPORTS;
         if (value > h.peakValue) h.peakValue = value;
         h.lastValue = value;
+        // Bank-out: once a position runs up to +partialAt, sell half of it and
+        // let the rest ride to the take-profit. A pump.fun spike that fades
+        // before the take-profit would otherwise give the whole gain back to a
+        // time-limit exit; banking half turns those faded spikes into small
+        // wins instead of small losses, at the price of halving the rare
+        // runner that would have reached the full take-profit.
+        if (!h.banked && !h.exiting && value >= cost * (1 + p.partialAt)) {
+          let sellPending = false;
+          for (const po of state.pending.values()) {
+            if (po.order.mint === mint && po.order.side === 'sell') sellPending = true;
+          }
+          const half = pos.token_amount / 2n;
+          if (!sellPending && half > 0n && orders.length < cap) {
+            orders.push({ side: 'sell', mint, token_amount: half, max_slippage_bps: 10_000 });
+            h.banked = true;
+          }
+        }
         let exit = h.exiting;
         const t = tapeOf(mint);
         if (!exit && value >= cost * (1 + p.takeProfit)) exit = true;
@@ -313,7 +335,7 @@ export function createStrategy(p: Params = DEFAULT_PARAMS): Bot {
         orders.push({ side: 'buy', mint, quote_lamports: lamports, max_slippage_bps: p.buySlipBps });
         free -= amount + tx;
         exposure += amount;
-        held.set(mint, { opened: now, peakValue: 0, invested: amount, exiting: false, filled: false, lastValue: 0 });
+        held.set(mint, { opened: now, peakValue: 0, invested: amount, exiting: false, filled: false, banked: false, lastValue: 0 });
         t.entries++;
         slotsLeft--;
         mainLeft--;
