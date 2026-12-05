@@ -251,7 +251,7 @@ export function createStrategy(p: Params = DEFAULT_PARAMS): Bot {
         let exit = h.exiting;
         const t = tapeOf(mint);
         if (!exit && value >= cost * (1 + p.takeProfit)) exit = true;
-        if (!exit && value <= cost * (1 - stopLoss)) exit = true;
+        if (!exit && value <= cost * (1 - p.stopLoss)) exit = true;
         if (!exit && h.peakValue >= cost * (1 + p.trailArm) && value < h.peakValue * (1 - p.trail)) exit = true;
         if (!exit && p.fadeNetSol > 0 && flow(t, now, p.fadeWindow) < -p.fadeNetSol) exit = true;
         if (!exit && now - h.opened > p.maxHold) exit = true;
