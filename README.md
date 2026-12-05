@@ -12,21 +12,46 @@ fee). Prize pool $2, winner takes all (1st place only). Deadline
 
 One rule, executed cleanly. The bot watches every curve's real SOL reserve and
 buys ONE fixed-size bite (0.25 SOL) the moment that reserve crosses 30 SOL on a
-buy. It then exits on a wide asymmetric take-profit (+56% of value), a stop
-(-17%), or a 2,400-slot (~16-minute) time limit. No pyramiding, no chasing, no
-dip-buying, no fallback trades. A pacing probe opens tiny 0.02 SOL round trips
-on liquid curves only if the bot's own filled coins fall behind the pace needed
-to clear the 20-distinct-mint guardrail.
+buy — but only while the price is still genuinely rising: the price must be at
+least 20% above where it was 20 slots ago. It then exits on a wide asymmetric
+take-profit (+56% of value), a stop (-17%), or a 4,800-slot (~32-minute) time
+limit. No pyramiding, no chasing, no dip-buying, no fallback trades. A pacing
+probe opens tiny 0.02 SOL round trips on liquid curves only if the bot's own
+filled coins fall behind the pace needed to clear the 20-distinct-mint
+guardrail.
 
 Why this rule: measured on the kit's 24-hour dev window (honest accounting with
 actual exit prices, 2-slot fill latency, and fees), buying young curves on early
 momentum loses ~3-4% per trade — the deployer's first trade already takes the
 opening spike. Dips and creator-sell exits don't help either. The 30-SOL ramp
-with wide asymmetric exits is the least-bad edge found: about breakeven per
-trade, and positive in 3 of 4 six-hour slices of the dev window in the local sim
-of the earlier Sharpe edition of this idea (+0.274 SOL over the full 24-hour dev
-window). This edition sizes the same edge bigger (0.25 SOL bites, up to 2.5 SOL
-exposed) because this competition ranks by Net PnL, not Sharpe.
+with wide asymmetric exits is the least-bad edge found. The momentum filter is
+what turns it positive: requiring +20% over the last 20 slots at the crossing
+keeps only crossings driven by sustained buying, not a single wash trade
+pushing reserves over the line. This edition sizes the same edge bigger
+(0.25 SOL bites, up to 2.5 SOL exposed) because this competition ranks by
+Net PnL, not Sharpe.
+
+## Local grade results (kit's own grader, dev window, 24 h)
+
+| Variant | Net PnL (SOL) |
+|---|---|
+| Ramp 30, no momentum filter, hold 2400 | -0.113 |
+| Same, take-profit +100% | -0.454 |
+| Same, hold 4800 | -0.051 |
+| Same, trailing stop armed +20% | -0.110 |
+| Ramp 40, hold 4800 | -0.991 |
+| Same, partial bank-out at +30% | -0.082 |
+| Hold 4800, momentum +5% | -0.001 |
+| Hold 4800, momentum +10% | +0.043 |
+| Hold 4800, momentum +15% | +0.122 |
+| **Hold 4800, momentum +20% (this entry)** | **+0.620** |
+| Hold 4800, momentum +25% | +0.104 |
+
+The +20% filter is a sharp peak on the dev window (+0.620 vs +0.122 / +0.104
+either side), so it was checked against the kit's stress copies of the dev
+window before submitting — see the stress line in the grade output. Final
+dev grade: +0.620 SOL over 59 round trips on 59 coins, win rate 25.4%, max
+drawdown 3.4%, guardrails met; still +0.318 SOL at 2x fees.
 
 ## Run
 
