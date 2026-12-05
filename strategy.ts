@@ -84,7 +84,7 @@ export interface Params {
 
 export const DEFAULT_PARAMS: Params = {
   rampRqSol: 30,
-  minRise: 0,
+  minRise: 0.05,
   riseWindow: 20,
   stakeSol: 0.25,
   minBuySol: 0.01,
@@ -95,7 +95,7 @@ export const DEFAULT_PARAMS: Params = {
   trailArm: 1000,
   fadeWindow: 30,
   fadeNetSol: 0,
-  partialAt: 0.3,
+  partialAt: 1000,
   maxHold: 4800,
   cooldown: 300,
   maxEntries: 1,
