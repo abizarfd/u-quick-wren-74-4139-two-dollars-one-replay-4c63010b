@@ -90,7 +90,7 @@ export const DEFAULT_PARAMS: Params = {
   takeProfit: 0.56,
   stopLoss: 0.17,
   trail: 0.1,
-  trailArm: 1000,
+  trailArm: 0.2,
   fadeWindow: 30,
   fadeNetSol: 0,
   maxHold: 4800,
