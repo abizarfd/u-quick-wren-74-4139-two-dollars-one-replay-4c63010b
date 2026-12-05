@@ -1,10 +1,10 @@
-// Net PnL Grinder: a paper-trading bot for the pump.fun replay.
-// The grader runs `node /bot/main.ts`; the strategy lives in strategy.ts and the
-// SDK shim is the kit's sdk/ts/makefun-bot.ts, vendored byte for byte.
-// The hello message opens the run; each batch brings new events and the bot
-// answers with orders, one decision per slot of tape it has seen so far.
+// Net PnL Grinder — entrypoint for "Two Dollars, One Replay".
+// The grader runs `node /bot/main.ts`: this file only wires the strategy into the replay
+// shim. All trading logic lives in strategy.ts. Standard library only; deterministic.
 
 import { runBot } from './vendor/makefun-bot.ts';
-import { createStrategy, DEFAULT_PARAMS } from './strategy.ts';
+import { createNetPnlGrinder } from './strategy.ts';
 
-await runBot(createStrategy(DEFAULT_PARAMS));
+// runBot reads hello/batch/done lines on stdin and writes one reply per batch on stdout;
+// the top-level await resolves once the replay ends (done), then the process exits.
+await runBot(createNetPnlGrinder());
