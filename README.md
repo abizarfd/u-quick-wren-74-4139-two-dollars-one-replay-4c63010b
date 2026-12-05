@@ -44,14 +44,21 @@ Net PnL, not Sharpe.
 | Hold 4800, momentum +5% | -0.001 |
 | Hold 4800, momentum +10% | +0.043 |
 | Hold 4800, momentum +15% | +0.122 |
-| **Hold 4800, momentum +20% (this entry)** | **+0.620** |
+| Hold 4800, momentum +20% | +0.620 |
 | Hold 4800, momentum +25% | +0.104 |
+| **Hold 4800, momentum +20%, stake 0.30 (this entry)** | **+0.745** |
 
 The +20% filter is a sharp peak on the dev window (+0.620 vs +0.122 / +0.104
-either side), so it was checked against the kit's stress copies of the dev
-window before submitting — see the stress line in the grade output. Final
-dev grade: +0.620 SOL over 59 round trips on 59 coins, win rate 25.4%, max
-drawdown 3.4%, guardrails met; still +0.318 SOL at 2x fees.
+either side), and the 0.30 SOL stake is the most the 1%-of-reserve order cap
+allows at a 30 SOL ramp — it scales the same trades ~1.2x, which is what a
+winner-takes-all Net PnL ranking rewards: the upside tail grows while the
+downside case (a losing window) still wins nothing either way. Stress copies
+of the dev window (20 rebuilt block surrogates): median -0.87 SOL, p90 -0.02,
+18 of 20 losing — the dev score leans on this window's own coins, as the
+kit itself warns; the copies are a spread, not a forecast of the fresh
+6-hour final window. Final dev grade: +0.745 SOL over 59 round trips on
+59 coins, win rate 25.4%, max drawdown 4.1%, guardrails met; still +0.387 SOL
+at 2x fees.
 
 ## Run
 
