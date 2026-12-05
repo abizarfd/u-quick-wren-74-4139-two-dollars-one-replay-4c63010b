@@ -84,7 +84,7 @@ export interface Params {
 
 export const DEFAULT_PARAMS: Params = {
   rampRqSol: 30,
-  minRise: 0.25,
+  minRise: 0.2,
   riseWindow: 20,
   stakeSol: 0.25,
   minBuySol: 0.01,
